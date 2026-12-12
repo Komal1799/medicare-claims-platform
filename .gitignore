@@ -1,5 +1,6 @@
 # ---- Data: never commit (download from CMS instead) ----
 *.csv
+!dbt/seeds/*.csv
 *.zip
 *.parquet
 data/
@@ -22,7 +23,7 @@ venv/
 .databricks/
 .bundle/
 
-# ---- dbt (if we use it) ----
+# ---- dbt ----
 target/
 dbt_packages/
 logs/

@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Clean, conformed tables built by the Lakeflow pipeline."
+    database: healthcare_dev
+    schema: silver
+    tables:
+      - name: claim_header
+        description: "One row per claim, all 7 fee-for-service claim types."
+      - name: claim_line
+        description: "One row per claim service line. is_total_line marks revenue center 0001."
+      - name: claim_diagnosis
+        description: "One row per distinct diagnosis per claim; is_principal flags the principal."
+      - name: rx_event
+        description: "One row per Part D fill."
+      - name: beneficiary_month
+        description: "One row per member per month with Part A, B, and D flags."
+      - name: beneficiary_year
+        description: "One row per member per year."
+      - name: ref_icd10cm
+        description: "ICD-10-CM codes, FY2023, with billable flag and category."
+      - name: ref_ccw_condition_code
+        description: "CCW 30 chronic conditions, one row per condition per code."
+      - name: claim_header_quarantine
+        description: "Claims outside Medicare entitlement; excluded from spend in gold."
+      - name: rx_event_quarantine
+        description: "Part D fills outside Part D coverage; excluded from drug spend in gold."
+      - name: claim_diagnosis_quarantine
+        description: "Invalid diagnosis codes labeled by issue type; claims kept and flagged."
+
+  - name: gold_lakeflow
+    description: "Gold tables built by Lakeflow (SCD Type 2 via AUTO CDC)."
+    database: healthcare_dev
+    schema: gold
+    tables:
+      - name: dim_member_history
+        description: "Member dimension, SCD Type 2. __START_AT / __END_AT are enrollment years."

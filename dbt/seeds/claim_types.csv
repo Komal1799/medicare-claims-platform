@@ -1,0 +1,9 @@
+claim_type,claim_type_name,billing_type,medicare_part,claim_form,nch_claim_type_code
+carrier,Carrier (physician and supplier),professional,B,CMS-1500,71
+dme,Durable medical equipment,professional,B,CMS-1500,82
+inpatient,Inpatient hospital,institutional,A,UB-04,60
+outpatient,Outpatient hospital,institutional,B,UB-04,40
+snf,Skilled nursing facility,institutional,A,UB-04,20
+hha,Home health agency,institutional,A or B,UB-04,10
+hospice,Hospice,institutional,A,UB-04,50
+pde,Part D prescription drug event,pharmacy,D,PDE,

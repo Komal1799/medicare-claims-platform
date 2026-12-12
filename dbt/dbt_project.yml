@@ -1,0 +1,24 @@
+# dbt project for the gold and metrics layers of the Medicare claims platform.
+# Bronze and silver are built by the Lakeflow pipeline; dbt reads them as sources.
+
+name: 'medicare_claims'
+version: '1.0.0'
+config-version: 2
+
+profile: 'medicare_claims'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  medicare_claims:
+    +materialized: table
+
+seeds:
+  medicare_claims:
+    +quote_columns: false
