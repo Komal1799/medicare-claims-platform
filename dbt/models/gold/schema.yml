@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_claim_type
+    description: "One row per claim type: 7 fee-for-service types plus Part D."
+    columns:
+      - name: claim_type
+        data_tests:
+          - unique
+          - not_null
+      - name: billing_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['institutional', 'professional', 'pharmacy']
+
+  - name: dim_date
+    description: "One row per calendar day, 2014 through 2025."
+    columns:
+      - name: date_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_diagnosis
+    description: "One row per ICD-10-CM code: official FY2023 codes plus invalid codes found in claims."
+    columns:
+      - name: diagnosis_code
+        data_tests:
+          - unique
+          - not_null
+      - name: code_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['valid', 'header_code', 'missing_7th_character', 'not_in_code_set', 'procedure_code_in_dx']
+
+  - name: dim_condition
+    description: "One row per CMS CCW chronic condition."
+    columns:
+      - name: condition_key
+        data_tests:
+          - unique
+          - not_null
