@@ -42,3 +42,45 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: dim_member
+    description: "Member dimension, SCD Type 2. One row per member per version; valid_from_year <= year < valid_to_year."
+    columns:
+      - name: member_key
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_claim
+    description: "One row per claim. covered_paid_amt excludes claims outside Medicare entitlement."
+    columns:
+      - name: claim_id
+        data_tests:
+          - unique
+          - not_null
+      - name: member_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_member')
+                field: member_key
+              config:
+                severity: warn
+      - name: claim_type
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_claim_type')
+                field: claim_type
+      - name: service_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: principal_diagnosis_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_diagnosis')
+                field: diagnosis_code
