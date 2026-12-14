@@ -84,3 +84,39 @@ models:
               arguments:
                 to: ref('dim_diagnosis')
                 field: diagnosis_code
+
+  - name: fact_claim_line
+    description: "One row per claim service line. Never sum line_paid_amt for total spend; use fact_claim."
+    columns:
+      - name: claim_line_key
+        data_tests:
+          - unique
+          - not_null
+      - name: claim_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fact_claim')
+                field: claim_id
+
+  - name: fact_rx_event
+    description: "One row per Part D fill. covered_plan_paid_amt excludes fills outside Part D coverage."
+    columns:
+      - name: pde_id
+        data_tests:
+          - unique
+          - not_null
+      - name: member_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_member')
+                field: member_key
+              config:
+                severity: warn
+      - name: service_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
