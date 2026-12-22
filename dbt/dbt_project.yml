@@ -18,6 +18,10 @@ clean-targets: ["target", "dbt_packages"]
 models:
   medicare_claims:
     +materialized: table
+    gold:
+      +schema: gold
+    metrics:
+      +schema: metrics
 
 seeds:
   medicare_claims:

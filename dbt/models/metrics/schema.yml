@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: pmpm
+    description: "Covered spend per member month by year and Medicare part. Excludes quarantined records; each part uses its own member months. A month is complete when its claim volume is at least half the year's median month; is_complete_year requires 12 complete months (2015 has 10: carrier and outpatient claims start in March)."
+    columns:
+      - name: pmpm_key
+        data_tests:
+          - unique
+          - not_null
+      - name: medicare_part
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['A', 'B', 'D']
