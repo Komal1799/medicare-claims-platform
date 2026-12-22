@@ -142,3 +142,43 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+
+
+  - name: bridge_claim_diagnosis
+    description: "Claims to diagnoses, one row per distinct diagnosis per claim. dx_issue labels invalid codes."
+    columns:
+      - name: claim_diagnosis_key
+        data_tests:
+          - unique
+          - not_null
+      - name: claim_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fact_claim')
+                field: claim_id
+      - name: diagnosis_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_diagnosis')
+                field: diagnosis_code
+
+  - name: bridge_diagnosis_condition
+    description: "Diagnosis codes to CCW chronic conditions. match_type shows exact vs 6-character prefix (truncated codes)."
+    columns:
+      - name: diagnosis_condition_key
+        data_tests:
+          - unique
+          - not_null
+      - name: condition_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_condition')
+                field: condition_key
+      - name: match_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['exact', 'prefix_6']
