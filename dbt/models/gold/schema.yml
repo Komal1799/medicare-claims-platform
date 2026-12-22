@@ -120,3 +120,25 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+
+  - name: fact_member_month
+    description: "Periodic snapshot: one row per member per month. SUM(part_b_month) = Part B member months, the PMPM denominator."
+    columns:
+      - name: member_month_key
+        data_tests:
+          - unique
+          - not_null
+      - name: member_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_member')
+                field: member_key
+              config:
+                severity: warn
+      - name: month_date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
