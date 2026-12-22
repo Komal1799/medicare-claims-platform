@@ -1,8 +1,16 @@
 version: 2
 
 models:
+  - name: year_completeness
+    description: "One row per service year. A month is complete at >= 50% of the year's median claim volume; a year is complete with 12 complete months."
+    columns:
+      - name: year
+        data_tests:
+          - unique
+          - not_null
+
   - name: pmpm
-    description: "Covered spend per member month by year and Medicare part. Excludes quarantined records; each part uses its own member months. A month is complete when its claim volume is at least half the year's median month; is_complete_year requires 12 complete months (2015 has 10: carrier and outpatient claims start in March)."
+    description: "Covered spend per member month by year and Medicare part. Excludes quarantined records; each part uses its own member months. is_complete_year from year_completeness."
     columns:
       - name: pmpm_key
         data_tests:
@@ -13,3 +21,17 @@ models:
           - accepted_values:
               arguments:
                 values: ['A', 'B', 'D']
+
+  - name: utilization
+    description: "Covered claims per 1,000 members per year, by year and claim type. Denominator is the paying Medicare part's member months."
+    columns:
+      - name: utilization_key
+        data_tests:
+          - unique
+          - not_null
+      - name: claim_type
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_claim_type')
+                field: claim_type

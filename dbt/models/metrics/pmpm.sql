@@ -3,8 +3,7 @@
 -- Part B = carrier, outpatient, DME
 -- Part D = prescription drug fills (plan-paid amount)
 -- Spend excludes quarantined records; each part is divided by its own member months.
--- is_complete_year is data-driven: a month counts as complete when its claim volume is at least
--- half of that year's median month; a year is complete only if all 12 months are complete.
+-- Year completeness comes from the shared year_completeness model.
 
 with medical_spend as (
     select
@@ -43,64 +42,28 @@ member_months as (
         sum(part_d_month)   as part_d_months
     from {{ ref('fact_member_month') }}
     group by 1
-),
+)
 
-monthly_claims as (
-    select
-        service_year                       as year,
-        floor(service_date_key / 100)      as year_month,
-        count(*)                           as claims
-    from {{ ref('fact_claim') }}
-    group by 1, 2
-),
-
-yearly_median as (
-    select
-        year,
-        percentile_approx(claims, 0.5)     as median_monthly_claims
-    from monthly_claims
-    group by 1
-),
-
-claim_months as (
-    select
-        mc.year,
-        count(*)                                                              as months_with_claims,
-        sum(case when mc.claims >= 0.5 * ym.median_monthly_claims then 1 else 0 end) as months_with_full_volume
-    from monthly_claims mc
-    join yearly_median ym on ym.year = mc.year
-    group by mc.year
-),
-
-joined as (
-    select
-        s.year,
-        s.medicare_part,
-        s.claims,
-        s.covered_spend,
-        s.excluded_spend,
+select
+    concat(cast(s.year as string), '-', s.medicare_part)    as pmpm_key,
+    s.year,
+    s.medicare_part,
+    s.claims,
+    s.covered_spend,
+    s.excluded_spend,
+    case s.medicare_part
+        when 'A' then mm.part_a_months
+        when 'B' then mm.part_b_months
+        else          mm.part_d_months
+    end                                                     as member_months,
+    round(s.covered_spend / nullif(
         case s.medicare_part
             when 'A' then mm.part_a_months
             when 'B' then mm.part_b_months
             else          mm.part_d_months
-        end as member_months,
-        cm.months_with_claims,
-        cm.months_with_full_volume
-    from all_spend s
-    join member_months mm on mm.year = s.year
-    left join claim_months cm on cm.year = s.year
-)
-
-select
-    concat(cast(year as string), '-', medicare_part)        as pmpm_key,
-    year,
-    medicare_part,
-    claims,
-    covered_spend,
-    excluded_spend,
-    member_months,
-    round(covered_spend / nullif(member_months, 0), 2)      as pmpm,
-    months_with_claims,
-    months_with_full_volume,
-    coalesce(months_with_full_volume, 0) = 12               as is_complete_year
-from joined
+        end, 0), 2)                                         as pmpm,
+    yc.months_with_full_volume,
+    coalesce(yc.is_complete_year, false)                    as is_complete_year
+from all_spend s
+join member_months mm on mm.year = s.year
+left join {{ ref('year_completeness') }} yc on yc.year = s.year
