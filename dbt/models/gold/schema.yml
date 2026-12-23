@@ -84,6 +84,11 @@ models:
               arguments:
                 to: ref('dim_diagnosis')
                 field: diagnosis_code
+      - name: principal_dx_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['clinical', 'clinical_invalid_code', 'social_circumstance']
 
   - name: fact_claim_line
     description: "One row per claim service line. Never sum line_paid_amt for total spend; use fact_claim."

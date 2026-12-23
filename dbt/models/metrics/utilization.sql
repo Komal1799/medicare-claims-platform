@@ -2,6 +2,7 @@
 -- events = covered claims (quarantined claims excluded, matching PMPM).
 -- Denominator = member months of the Medicare part that pays for the service.
 -- avg_length_of_stay applies to inpatient and SNF stays only.
+-- Inpatient stays with a social_circumstance principal diagnosis are excluded from inpatient counts.
 
 with claims as (
     select
@@ -14,6 +15,7 @@ with claims as (
     join {{ ref('dim_claim_type') }} ct on ct.claim_type = f.claim_type
     left join {{ ref('dim_member') }} dm on dm.member_key = f.member_key
     where not f.is_excluded_from_spend
+      and not (f.claim_type = 'inpatient' and f.principal_dx_category = 'social_circumstance')
 ),
 
 by_type as (

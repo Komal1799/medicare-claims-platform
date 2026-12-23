@@ -35,3 +35,11 @@ models:
               arguments:
                 to: ref('dim_claim_type')
                 field: claim_type
+
+  - name: readmissions
+    description: "30-day readmission rate by discharge year (simplified). Excludes social_circumstance stays, same-day transfers, and a planned/recurring proxy (same principal diagnosis at exact 7-day multiples, reported in planned_pattern_excluded). Only discharges with a full 30-day window are counted."
+    columns:
+      - name: year
+        data_tests:
+          - unique
+          - not_null

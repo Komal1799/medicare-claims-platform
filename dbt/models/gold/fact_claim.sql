@@ -1,6 +1,8 @@
 -- Claim fact: one row per claim, all 7 fee-for-service claim types.
 -- Joined to the member version valid in the claim's service year (point-in-time).
 -- Quarantined claims are KEPT and flagged; covered_paid_amt excludes them from spend.
+-- principal_dx_category separates clinical claims from social/administrative principal diagnoses
+-- (external cause, social factor Z codes, maltreatment), which behave as recurring weekly encounters.
 
 with claims as (
     select * from {{ source('silver', 'claim_header') }}
@@ -48,7 +50,14 @@ select
     -- flags
     e.claim_id is not null                                      as is_excluded_from_spend,
     e.failure_reason                                            as exclusion_reason,
-    p.failure_reason                                            as principal_dx_issue
+    p.failure_reason                                            as principal_dx_issue,
+    case
+        when c.principal_diagnosis_code rlike '^[V-Y]'                then 'social_circumstance'
+        when c.principal_diagnosis_code rlike '^Z(5[5-9]|6[0-5]|73)'  then 'social_circumstance'
+        when c.principal_diagnosis_code rlike '^T74'                  then 'social_circumstance'
+        when p.failure_reason is not null                             then 'clinical_invalid_code'
+        else 'clinical'
+    end                                                         as principal_dx_category
 
 from claims c
 left join members m
