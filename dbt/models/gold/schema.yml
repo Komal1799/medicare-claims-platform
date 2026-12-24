@@ -36,12 +36,18 @@ models:
                 values: ['valid', 'header_code', 'missing_7th_character', 'not_in_code_set', 'procedure_code_in_dx']
 
   - name: dim_condition
-    description: "One row per CMS CCW chronic condition."
+    description: "One row per CMS CCW chronic condition, with the qualifying-claims rule translated into claim type lists."
     columns:
       - name: condition_key
         data_tests:
           - unique
           - not_null
+      - name: rule_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['inpatient_only', 'institutional_or_2_professional', 'inpatient_snf_or_2_professional', 'professional_only', 'any_one_inpatient_snf_professional', 'any_one_inpatient_professional']
 
   - name: dim_member
     description: "Member dimension, SCD Type 2. One row per member per version; valid_from_year <= year < valid_to_year."
@@ -187,3 +193,23 @@ models:
           - accepted_values:
               arguments:
                 values: ['exact', 'prefix_6']
+
+  - name: fact_member_condition
+    description: "Factless fact: one row per member per year per CCW chronic condition met, applying the CCW look-back and qualifying-claims rules."
+    columns:
+      - name: member_condition_key
+        data_tests:
+          - unique
+          - not_null
+      - name: member_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_member')
+                field: member_key
+      - name: condition_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_condition')
+                field: condition_key

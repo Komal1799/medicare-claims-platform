@@ -43,3 +43,17 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: chronic_conditions
+    description: "CCW chronic condition prevalence and member spend by year. Spend compares members WITH vs WITHOUT the condition (all their care), not the cost of the condition itself."
+    columns:
+      - name: chronic_condition_key
+        data_tests:
+          - unique
+          - not_null
+      - name: condition_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_condition')
+                field: condition_key
