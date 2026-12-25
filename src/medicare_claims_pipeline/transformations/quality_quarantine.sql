@@ -4,6 +4,8 @@
 -- with the rule and reason. Gold decides per rule: exclude or flag.
 -- Materialized views, because the result depends on joins and must
 -- reflect the current state of both tables.
+-- Claim rules read the _current tables (one version per claim), so resends and
+-- adjustments are never checked or counted twice.
 -- =====================================================================
 
 -- Rule: rx_outside_partd_coverage
@@ -47,7 +49,7 @@ WITH checked AS (
     CASE WHEN h.claim_type IN ('inpatient', 'snf', 'hospice')   THEN 'A'
          WHEN h.claim_type IN ('carrier', 'outpatient', 'dme')  THEN 'B'
          ELSE 'A_or_B' END                                       AS required_part
-  FROM healthcare_dev.silver.claim_header h
+  FROM healthcare_dev.silver.claim_header_current h
   LEFT JOIN healthcare_dev.silver.beneficiary_month m
     ON  m.bene_id         = h.bene_id
     AND m.enrollment_year = year(h.claim_from_date)
@@ -69,7 +71,6 @@ WHERE enrolled_bene_id IS NULL
    OR (required_part = 'A_or_B' AND NOT (has_part_a OR has_part_b));
 
 
-
 -- Rule: dx_code_not_billable
 -- Each claim diagnosis should be a billable FY2023 ICD-10-CM code.
 -- Claims are KEPT; this table labels each problem code by type so gold can handle it.
@@ -78,7 +79,7 @@ COMMENT 'Claim diagnoses whose code is not a billable FY2023 ICD-10-CM code, lab
 AS
 WITH codes AS (
   SELECT DISTINCT diagnosis_code
-  FROM healthcare_dev.silver.claim_diagnosis
+  FROM healthcare_dev.silver.claim_diagnosis_current
 ),
 ref AS (
   SELECT icd10cm_code, is_billable
@@ -115,6 +116,6 @@ SELECT
   'dx_code_not_billable'  AS failed_rule,
   k.issue                 AS failure_reason,
   d._source_file
-FROM healthcare_dev.silver.claim_diagnosis d
+FROM healthcare_dev.silver.claim_diagnosis_current d
 JOIN classified k ON k.diagnosis_code = d.diagnosis_code
 WHERE k.issue IS NOT NULL;

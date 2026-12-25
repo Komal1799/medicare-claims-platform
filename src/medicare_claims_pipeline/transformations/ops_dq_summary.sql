@@ -2,6 +2,7 @@
 -- Ops: data quality summary. One row per rule and failure reason,
 -- with records checked, records failed, pass rate, money at risk,
 -- and the action gold takes. Feeds the data quality dashboard.
+-- Totals use the _current claim tables, so pass rates reflect one version per claim.
 -- =====================================================================
 
 CREATE OR REFRESH MATERIALIZED VIEW healthcare_dev.ops.dq_rule_summary
@@ -32,9 +33,9 @@ WITH failures AS (
 totals AS (
   SELECT 'silver.rx_event'        AS checked_table, COUNT(*) AS records_checked FROM healthcare_dev.silver.rx_event
   UNION ALL
-  SELECT 'silver.claim_header',                     COUNT(*)                    FROM healthcare_dev.silver.claim_header
+  SELECT 'silver.claim_header',                     COUNT(*)                    FROM healthcare_dev.silver.claim_header_current
   UNION ALL
-  SELECT 'silver.claim_diagnosis',                  COUNT(*)                    FROM healthcare_dev.silver.claim_diagnosis
+  SELECT 'silver.claim_diagnosis',                  COUNT(*)                    FROM healthcare_dev.silver.claim_diagnosis_current
 )
 SELECT
   f.rule_name,

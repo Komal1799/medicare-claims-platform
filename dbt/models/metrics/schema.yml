@@ -57,3 +57,11 @@ models:
               arguments:
                 to: ref('dim_condition')
                 field: condition_key
+
+  - name: colorectal_screening
+    description: "Colorectal cancer screening rate by year (simplified, based on HEDIS COL). Ages 45-75, 12 months Part B, excludes colorectal cancer. Look-backs truncated in early years; see years_of_history."
+    columns:
+      - name: year
+        data_tests:
+          - unique
+          - not_null

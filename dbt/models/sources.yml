@@ -7,11 +7,14 @@ sources:
     schema: silver
     tables:
       - name: claim_header
-        description: "One row per claim, all 7 fee-for-service claim types."
+        identifier: claim_header_current
+        description: "Current version of each claim (latest delivery wins), all 7 fee-for-service claim types."
       - name: claim_line
-        description: "One row per claim service line. is_total_line marks revenue center 0001."
+        identifier: claim_line_current
+        description: "Lines of the current claim version. is_total_line marks revenue center 0001."
       - name: claim_diagnosis
-        description: "One row per distinct diagnosis per claim; is_principal flags the principal."
+        identifier: claim_diagnosis_current
+        description: "Diagnoses of the current claim version; is_principal flags the principal."
       - name: rx_event
         description: "One row per Part D fill."
       - name: beneficiary_month
